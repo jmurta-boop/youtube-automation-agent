@@ -147,7 +147,7 @@ class LocalizationDubbingService {
       })
     ].join('\n');
 
-    const raw = await this.aiTextService.generateText(prompt, { maxTokens: 3200, temperature: 0.25 });
+    const raw = await this.aiTextService.generateText(prompt, { maxTokens: 3200, temperature: 0.25, skipContentLanguage: true });
     const parsed = parseJsonObject(raw);
     const byId = new Map((parsed.scenes || []).map(item => [item.sceneId, item.translatedText]));
 

@@ -355,7 +355,7 @@ class AIVideoGenerator {
 
   async generateEdgeTTS(text, outputPath, voiceOverride = null) {
     await fs.mkdir(path.dirname(outputPath), { recursive: true });
-    const voice = voiceOverride || this.edgeTtsVoice || 'en-US-AndrewNeural';
+    const voice = voiceOverride || this.edgeTtsVoice || require('./content-language').getContentLanguage().edgeVoice;
     await execFileAsync('edge-tts', ['--voice', voice, '--text', text, '--write-media', outputPath], {
       timeout: 120000
     });

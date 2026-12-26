@@ -63,8 +63,8 @@ function normalizeYouTubeMetadata(metadata = {}) {
       .map(line => removeControlCharacters(line)).join('\n').trim().slice(0, MAX_DESCRIPTION_LENGTH),
     tags: normalizeTags(snippet.tags),
     categoryId: String(snippet.categoryId ?? snippet.metadata?.category ?? '22').trim(),
-    defaultLanguage: String(snippet.defaultLanguage ?? snippet.metadata?.language ?? 'en').trim(),
-    defaultAudioLanguage: String(snippet.defaultAudioLanguage ?? snippet.metadata?.language ?? 'en').trim()
+    defaultLanguage: String(snippet.defaultLanguage ?? snippet.metadata?.language ?? require('./content-language').getContentLanguage().code).trim(),
+    defaultAudioLanguage: String(snippet.defaultAudioLanguage ?? snippet.metadata?.language ?? require('./content-language').getContentLanguage().code).trim()
   };
 }
 

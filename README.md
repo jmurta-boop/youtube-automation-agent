@@ -12,6 +12,24 @@
 
 *The demo uses a fictional channel and [AI-generated illustrations](assets/demo/artwork/README.md). The sample is a silent MP4 rendered locally from [three slides of plain text](assets/demo/storyboard.txt).*
 
+## Versión en español (esta copia)
+
+Esta es una copia de [darkzOGx/youtube-automation-agent](https://github.com/darkzOGx/youtube-automation-agent) (commit `81e0d54`, licencia MIT) adaptada para crear el contenido en español.
+
+**Qué cambia:** todo lo que ve la audiencia (guion y narración, títulos, descripciones, etiquetas, capítulos, texto de miniaturas y respuestas a comentarios) se escribe en español latinoamericano neutro. Los nombres internos, las instrucciones para generar imágenes y las búsquedas de videos de stock siguen en inglés para que el resto del flujo funcione igual. Los subtítulos y el idioma del video en YouTube quedan marcados como español.
+
+**Cómo cambiar el idioma:** en el archivo `.env` cambia la línea
+
+```bash
+CONTENT_LANGUAGE=es   # es = español, en = inglés (original), pt = portugués
+```
+
+Con `en` el programa se comporta como el original.
+
+**Voz:** ElevenLabs, OpenAI y Gemini leen el español del guion sin configurar nada extra; con ElevenLabs conviene elegir una voz que suene natural en español (`ELEVENLABS_VOICE_ID`). Si usas Edge TTS gratis y no defines `EDGE_TTS_VOICE`, se usa `es-MX-JorgeNeural`.
+
+**Archivos tocados:** `utils/content-language.js` (nuevo), `utils/ai-text-service.js`, `utils/youtube-metadata-validator.js`, `agents/publishing-scheduling-agent.js`, `utils/ai-video-generator.js`, `utils/localization-dubbing-service.js`, `utils/production-readiness-service.js` y `.env.example`.
+
 ## Quick start
 
 Use **Node.js 22.13+** and npm. These instructions follow `master`, which can be ahead of the [latest release](https://github.com/darkzOGx/youtube-automation-agent/releases/latest).

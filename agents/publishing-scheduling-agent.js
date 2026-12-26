@@ -399,8 +399,8 @@ class PublishingSchedulingAgent {
         requestBody: {
           snippet: {
             videoId: videoId,
-            language: 'en',
-            name: 'English Captions',
+            language: require('../utils/content-language').getContentLanguage().code,
+            name: require('../utils/content-language').getContentLanguage().captionsName,
             isDraft: false
           }
         },
