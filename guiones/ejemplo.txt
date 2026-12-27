@@ -1,0 +1,30 @@
+Ejemplo corto para probar el formato. Revísalo con:
+  node bin/cli.js script-check guiones/ejemplo.txt
+
+# Ejemplo: la carta que llegó cuarenta años tarde
+
+## Gancho
+
+[Pantalla negra. Sonido de una puerta que se abre.]
+
+Una mañana cualquiera, una mujer abre su buzón y encuentra una carta con un sello que ya no existe. La fecha del matasellos tiene cuarenta años.
+
+## Introducción
+
+Este es un guion de ejemplo. Cada título que empieza con dos almohadillas es una parte nueva, y las líneas entre corchetes no se narran.
+
+## La carta
+
+La carta venía de un pueblo que ya no aparece en los mapas. Nadie en la oficina de correos supo explicar dónde había estado todo ese tiempo.
+
+## Lo que decía
+
+Eran solo tres líneas. Un saludo, una fecha y una pregunta que nunca tuvo respuesta.
+
+## Cierre
+
+Algunas historias no necesitan un final para quedarse con nosotros.
+
+## Llamado
+
+Si te gustó, suscríbete y cuéntame en los comentarios qué crees que decía la pregunta.

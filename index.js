@@ -33,6 +33,7 @@ const { SourceIngestService, briefSources } = require('./utils/source-ingest-ser
 const { workspaceMedia } = require('./utils/workspace-media');
 const { prepareReviewArchive } = require('./utils/review-archive');
 const { reviewedScript } = require('./utils/script-review');
+const { normalizeProvidedScript } = require('./utils/script-file');
 const { withStoryboard } = require('./utils/storyboard');
 const { ExportPackService } = require('./utils/export-pack-service');
 const { RunReceiptService } = require('./utils/run-receipt-service');
@@ -573,6 +574,15 @@ class YouTubeAutomationAgent {
       return { valid: false, status: 400, error: 'reviewScript must be a boolean' };
     }
     if (body.reviewScript) value.reviewScript = true;
+
+    if (body.providedScript !== undefined && body.providedScript !== null) {
+      try {
+        value.providedScript = normalizeProvidedScript(body.providedScript);
+      } catch (error) {
+        return { valid: false, status: 400, error: 'providedScript: ' + error.message };
+      }
+      value.topic = value.topic || value.providedScript.title;
+    }
 
     if (body.captionStyle !== undefined && body.captionStyle !== null && body.captionStyle !== '') {
       if (!isValidCaptionStyle(body.captionStyle)) {
@@ -2066,6 +2076,7 @@ class YouTubeAutomationAgent {
       style: job.style,
       length: job.length || 'medium',
       reviewScript: job.details?.reviewScript,
+      providedScript: job.details?.providedScript,
       captionStyle: job.details?.captionStyle,
       motionEffect: job.details?.motionEffect,
       strategyContext: job.details?.strategyContext || {}
@@ -2122,6 +2133,7 @@ class YouTubeAutomationAgent {
         jobId,
         strategyContext: input.strategyContext,
         reviewScript: input.reviewScript,
+        providedScript: input.providedScript,
         captionStyle: input.captionStyle,
         motionEffect: input.motionEffect
       });
@@ -2220,7 +2232,9 @@ class YouTubeAutomationAgent {
       jobId,
       'script',
       25,
-      () => this.agents.scriptWriter.generateScript(strategy)
+      () => options.providedScript
+        ? this.agents.scriptWriter.useProvidedScript(options.providedScript, strategy)
+        : this.agents.scriptWriter.generateScript(strategy)
     );
     this.logger.info(`Script generated: ${script.title}`);
 
@@ -2275,7 +2289,8 @@ class YouTubeAutomationAgent {
 
     // Step 6: Quality and approval gate
     return this.runGenerationStage(jobId, 'quality_review', 90, async () => {
-      const approvalRequired = options.reviewScript || !this.agents.publishing || await this.db.getSetting('approval_required') !== 'false';
+      // A script loaded from a file is never scheduled without a person approving the video.
+      const approvalRequired = options.reviewScript || Boolean(options.providedScript) || !this.agents.publishing || await this.db.getSetting('approval_required') !== 'false';
       const packagingExperiment = approvalRequired
         ? await this.preparePackagingExperiment(thumbnail, productionData, seoData, script)
         : null;

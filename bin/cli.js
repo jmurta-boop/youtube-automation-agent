@@ -9,7 +9,7 @@ const { listRecipes } = require('../utils/channel-recipes');
 const toggle = { type: 'boolean' };
 const value = { type: 'string' };
 const optionsByCommand = {
-  create: { 'review-script': toggle, short: toggle, length: value, style: value, recipe: value, 'from-url': value, captions: value },
+  create: { 'review-script': toggle, short: toggle, length: value, style: value, recipe: value, 'from-url': value, captions: value, 'script-file': value },
   storyboard: { vertical: toggle, image: value, audio: value, output: value },
   'export-pack': { zip: value }
 };
@@ -67,6 +67,8 @@ ${chalk.white.bold('Commands:')}
     --recipe <recipe-id>            Apply a built-in channel recipe (e.g. faceless-history)
     --from-url <url>                Ingest a GitHub repo, blog post, or article as the source
     --captions <style>              kinetic-pop | karaoke-bold | clean-bottom | classic-srt | none
+    --script-file <file.txt>        Produce your own finished script as written (no AI writing; format in guiones/LEEME.md)
+  script-check <file.txt>           Check a script file and show its parts, words and minutes (no keys needed)
   export-pack <productionId>        Build a multi-platform export pack (Markdown and JSON)
     --zip <file.zip>                Save a portable review archive instead, including media
   receipt <productionId>            Generate a shareable Run Receipt (SVG + Markdown summary)
@@ -75,23 +77,51 @@ ${chalk.white.bold('Examples:')}
   node bin/cli.js demo
   node bin/cli.js create "Why the Concorde failed" --short --recipe faceless-history
   node bin/cli.js create --from-url https://github.com/darkzOGx/youtube-automation-agent --short
+  node bin/cli.js script-check guiones/ejemplo.txt
+  node bin/cli.js create --script-file guiones/01-star-dust.txt --style story
   node bin/cli.js mcp
 `);
+}
+
+function printScriptSummary(script) {
+  const { summarizeScript } = require('../utils/script-file');
+  const summary = summarizeScript(script);
+  console.log(chalk.green('✓ Script loaded: ' + summary.title));
+  summary.sections.forEach((section, i) => console.log('  ' + (i + 1) + '. ' + section.title + ' (' + section.words + ' words)'));
+  console.log('  About ' + summary.words + ' words, roughly ' + summary.minutes + ' minutes of narration at 150 words per minute.');
+}
+
+async function runScriptCheck({ args }) {
+  if (args.length !== 1) throw new Error('Usage: script-check <file.txt>');
+  const { readScriptFile } = require('../utils/script-file');
+  printScriptSummary(await readScriptFile(args[0]));
 }
 
 async function runCreate({ args, flags }) {
   const { YouTubeAutomationAgent } = require('../index');
   const { SourceIngestService } = require('../utils/source-ingest-service');
 
+  let providedScript = null;
+  if (flags['script-file']) {
+    if (flags['from-url']) throw new Error('Use either --script-file or --from-url, not both.');
+    const { readScriptFile } = require('../utils/script-file');
+    providedScript = await readScriptFile(flags['script-file']);
+    printScriptSummary(providedScript);
+  }
+
   const input = {
     topic: args.join(' ').trim() || null,
     style: flags.style || null,
-    length: flags.short ? 'short' : flags.length,
+    length: flags.short ? 'short' : flags.length || (providedScript ? 'long' : undefined),
     recipeId: flags.recipe,
     captionStyle: flags.captions || (flags.short ? 'kinetic-pop' : undefined),
     reviewScript: flags['review-script'] === true,
     source: 'cli'
   };
+  if (providedScript) {
+    input.providedScript = providedScript;
+    input.topic = input.topic || providedScript.title;
+  }
 
   if (flags['from-url']) {
     console.log(chalk.cyan(`Ingesting source URL: ${flags['from-url']}...`));
@@ -221,6 +251,8 @@ async function main(argv = process.argv.slice(2)) {
       await runCreate(parsed);
       return;
     }
+    case 'script-check':
+      return runScriptCheck(parsed);
     case 'export-pack':
     case 'receipt': {
       const productionId = parsed.args[0];

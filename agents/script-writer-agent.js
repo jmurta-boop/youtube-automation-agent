@@ -100,6 +100,44 @@ class ScriptWriterAgent {
     }
   }
 
+  // A script the creator wrote (from --script-file) is produced as written: no AI
+  // call, no rewording. It takes the same shape as a script saved from Review script.
+  async useProvidedScript(provided, strategy) {
+    const { normalizeProvidedScript, countWords } = require('../utils/script-file');
+    const script = normalizeProvidedScript(provided);
+    const template = this.templates[String(strategy?.contentType || '').toLowerCase()] || this.templates.story;
+    const seconds = text => Math.max(1, Math.round(countWords(text) / 150 * 60));
+    const sections = script.sections.map(section => ({
+      type: 'ai_generated',
+      title: section.title,
+      content: section.content,
+      duration: seconds(section.content.join(' '))
+    }));
+    const result = {
+      title: script.title,
+      hook: { type: 'provided', text: script.hook, duration: '0:00-0:05' },
+      introduction: { topicIntro: script.introduction },
+      mainContent: { sections, totalDuration: this.calculateSectionsDuration(sections) },
+      conclusion: { recap: [], finalThought: script.conclusion },
+      callToAction: { type: 'call_to_action', subscribe: script.cta },
+      duration: this.estimateDuration({ sections }),
+      tone: template.tone,
+      pacing: template.pacing,
+      keywords: strategy?.keywords || [],
+      claims: [],
+      metadata: {
+        strategy,
+        generatedAt: new Date().toISOString(),
+        version: '1.0',
+        generationSource: 'file'
+      }
+    };
+    result.fullScript = this.formatFullScript(result);
+    await this.db.saveScript(result);
+    this.logger.info(`Using the provided script: ${result.title}`);
+    return result;
+  }
+
   async generateScriptWithAI(strategy, template) {
     if (!this.aiTextService.isAvailable()) {
       this.logger.info('Using template script generation because no AI text provider is configured');

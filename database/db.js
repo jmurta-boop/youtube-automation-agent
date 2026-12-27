@@ -1037,6 +1037,7 @@ class Database {
     const details = {
       strategyContext: input.strategyContext || {},
       reviewScript: input.reviewScript === true,
+      providedScript: input.providedScript || undefined,
       motionEffect: input.motionEffect,
       captionStyle: input.captionStyle,
       resumeCount: 0,

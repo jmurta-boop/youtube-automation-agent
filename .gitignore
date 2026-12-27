@@ -102,3 +102,8 @@ data/workspaces/
 
 # Claude worktrees
 .claude/worktrees/
+
+# Guiones propios: el repositorio es público, así que se quedan solo en tu computador
+guiones/*
+!guiones/LEEME.md
+!guiones/ejemplo.txt
